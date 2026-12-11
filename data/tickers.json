@@ -1,0 +1,166 @@
+{
+ "_nota": "Composizione del FTSE MIB. Cambia ogni trimestre (marzo, giugno, settembre, dicembre): per aggiornarla modifica questo elenco. 'symbol' e' il codice Yahoo Finance (suffisso .MI = Borsa di Milano).",
+ "companies": [
+  {
+   "symbol": "A2A.MI",
+   "name": "A2A"
+  },
+  {
+   "symbol": "AMP.MI",
+   "name": "Amplifon"
+  },
+  {
+   "symbol": "AVIO.MI",
+   "name": "Avio"
+  },
+  {
+   "symbol": "AZM.MI",
+   "name": "Azimut"
+  },
+  {
+   "symbol": "BGN.MI",
+   "name": "Banca Generali"
+  },
+  {
+   "symbol": "BMED.MI",
+   "name": "Banca Mediolanum"
+  },
+  {
+   "symbol": "BMPS.MI",
+   "name": "Banca MPS"
+  },
+  {
+   "symbol": "BAMI.MI",
+   "name": "Banco BPM"
+  },
+  {
+   "symbol": "BPE.MI",
+   "name": "BPER Banca"
+  },
+  {
+   "symbol": "BZU.MI",
+   "name": "Buzzi"
+  },
+  {
+   "symbol": "CPR.MI",
+   "name": "Campari"
+  },
+  {
+   "symbol": "ENEL.MI",
+   "name": "Enel"
+  },
+  {
+   "symbol": "ENI.MI",
+   "name": "Eni"
+  },
+  {
+   "symbol": "RACE.MI",
+   "name": "Ferrari"
+  },
+  {
+   "symbol": "FCT.MI",
+   "name": "Fincantieri"
+  },
+  {
+   "symbol": "FBK.MI",
+   "name": "FinecoBank"
+  },
+  {
+   "symbol": "G.MI",
+   "name": "Generali"
+  },
+  {
+   "symbol": "HER.MI",
+   "name": "Hera"
+  },
+  {
+   "symbol": "IP.MI",
+   "name": "Interpump"
+  },
+  {
+   "symbol": "ISP.MI",
+   "name": "Intesa Sanpaolo"
+  },
+  {
+   "symbol": "INW.MI",
+   "name": "Inwit"
+  },
+  {
+   "symbol": "IG.MI",
+   "name": "Italgas"
+  },
+  {
+   "symbol": "LDO.MI",
+   "name": "Leonardo"
+  },
+  {
+   "symbol": "LTMC.MI",
+   "name": "Lottomatica"
+  },
+  {
+   "symbol": "MB.MI",
+   "name": "Mediobanca"
+  },
+  {
+   "symbol": "MONC.MI",
+   "name": "Moncler"
+  },
+  {
+   "symbol": "NEXI.MI",
+   "name": "Nexi"
+  },
+  {
+   "symbol": "PIRC.MI",
+   "name": "Pirelli"
+  },
+  {
+   "symbol": "PST.MI",
+   "name": "Poste Italiane"
+  },
+  {
+   "symbol": "PRY.MI",
+   "name": "Prysmian"
+  },
+  {
+   "symbol": "SPM.MI",
+   "name": "Saipem"
+  },
+  {
+   "symbol": "SRG.MI",
+   "name": "Snam"
+  },
+  {
+   "symbol": "STLAM.MI",
+   "name": "Stellantis"
+  },
+  {
+   "symbol": "STMMI.MI",
+   "name": "STMicroelectronics"
+  },
+  {
+   "symbol": "TPRO.MI",
+   "name": "Technoprobe"
+  },
+  {
+   "symbol": "TIT.MI",
+   "name": "Telecom Italia"
+  },
+  {
+   "symbol": "TEN.MI",
+   "name": "Tenaris"
+  },
+  {
+   "symbol": "TRN.MI",
+   "name": "Terna"
+  },
+  {
+   "symbol": "UCG.MI",
+   "name": "UniCredit"
+  },
+  {
+   "symbol": "UNI.MI",
+   "name": "Unipol"
+  }
+ ],
+ "aggiornato": "2026-12-11"
+}

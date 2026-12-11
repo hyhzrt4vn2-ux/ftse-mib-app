@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FTSE MIB Analisi</title>
+  <meta name="theme-color" content="#0f1720">
+  <meta name="description" content="Analisi delle 40 società del FTSE MIB: utili, dividendi, multipli e grafici.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/chart.umd.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <button id="back" class="back" hidden aria-label="Indietro">‹</button>
+    <h1 id="title">FTSE MIB</h1>
+    <span id="updated" class="updated"></span>
+  </header>
+
+  <main id="view" aria-live="polite">
+    <p class="loading">Caricamento dati…</p>
+  </main>
+
+  <nav class="tabs">
+    <a href="#/" data-tab="list">📋<span>Società</span></a>
+    <a href="#/utili" data-tab="utili">💰<span>Utili</span></a>
+    <a href="#/dividendi" data-tab="dividendi">🏆<span>Dividendi</span></a>
+    <a href="#/info" data-tab="info">ℹ️<span>Info</span></a>
+  </nav>
+</body>
+</html>
