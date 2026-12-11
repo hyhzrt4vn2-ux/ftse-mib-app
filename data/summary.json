@@ -1,5 +1,5 @@
 {
- "aggiornato_il": "2026-12-11T18:44+00:00",
+ "aggiornato_il": "2026-12-11T18:49+00:00",
  "fonte": "Yahoo Finance (dati non ufficiali, possibili ritardi o errori)",
  "errori": [],
  "societa": [
@@ -1102,9 +1102,9 @@
    "pe": 15.767858,
    "pe_forward": 12.339951,
    "p_bv": 1.7828537,
-   "dps_12m": 1.1036,
-   "rendimento_div": 4.166100415251038,
-   "dividendi_totali_12m": 1114238434.7215998,
+   "dps_12m": 1.1037,
+   "rendimento_div": 4.166477916194791,
+   "dividendi_totali_12m": 1114339398.6971998,
    "payout": 0.4564,
    "min_52s": 16.1,
    "max_52s": 28.19,
