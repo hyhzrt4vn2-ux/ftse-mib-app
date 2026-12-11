@@ -36,10 +36,53 @@ async function loadSummary() {
   const r = await fetch("data/summary.json", { cache: "no-cache" });
   if (!r.ok) throw new Error("Dati non ancora disponibili (" + r.status + ")");
   state.summary = await r.json();
-  const d = new Date(state.summary.aggiornato_il);
+  showUpdated(state.summary.aggiornato_il, "Agg.");
+  await loadPrices();
+}
+function showUpdated(iso, label) {
+  const d = new Date(iso);
   document.getElementById("updated").innerHTML =
-    "Agg. " + d.toLocaleDateString("it-IT", { day: "2-digit", month: "short" }) + "<br>" +
+    label + " " + d.toLocaleDateString("it-IT", { day: "2-digit", month: "short" }) + "<br>" +
     d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+
+/* Prezzi aggiornati ogni 5 minuti in orario di Borsa: stanno nel ramo "prezzi" del progetto */
+function pricesUrl() {
+  const h = location.hostname;
+  if (h.endsWith(".github.io")) {
+    const owner = h.split(".")[0], repo = location.pathname.split("/")[1];
+    return `https://raw.githubusercontent.com/${owner}/${repo}/prezzi/prices.json`;
+  }
+  return "prices.json"; // prova in locale
+}
+async function loadPrices() {
+  try {
+    const r = await fetch(pricesUrl() + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return false;
+    const P = await r.json();
+    let changed = false;
+    for (const s of companies()) {
+      const p = P.prezzi?.[s.symbol];
+      if (!p || !isNum(p.prezzo) || p.data < s.data_prezzo) continue;
+      if (p.prezzo === s.prezzo && p.data === s.data_prezzo) continue;
+      const old = s.prezzo;
+      s.prezzo = p.prezzo;
+      s.var_1g = p.var_1g;
+      s.data_prezzo = p.data;
+      if (isNum(s.azioni)) s.capitalizzazione = p.prezzo * s.azioni;
+      else if (isNum(s.capitalizzazione) && old) s.capitalizzazione *= p.prezzo / old;
+      if (isNum(s.eps) && s.eps > 0) s.pe = p.prezzo / s.eps;
+      s.rendimento_div = s.dps_12m ? (s.dps_12m / p.prezzo) * 100 : 0;
+      changed = true;
+    }
+    if (new Date(P.aggiornato_il) > new Date(state.summary.aggiornato_il)) {
+      showUpdated(P.aggiornato_il, "Prezzi");
+      state.pricesAt = P.aggiornato_il;
+    }
+    return changed;
+  } catch (e) {
+    return false;
+  }
 }
 async function loadDetail(symbol) {
   if (state.details[symbol]) return state.details[symbol];
@@ -48,6 +91,21 @@ async function loadDetail(symbol) {
   return (state.details[symbol] = await r.json());
 }
 const companies = () => state.summary.societa;
+
+/* Mentre l'app e' aperta, rilegge i prezzi ogni 5 minuti (e quando torni sull'app) */
+async function refreshPrices() {
+  if (!state.summary || document.hidden) return;
+  const changed = await loadPrices();
+  if (!changed) return;
+  const h = location.hash.replace(/^#/, "") || "/";
+  if (h.startsWith("/s/")) return updateHero(decodeURIComponent(h.slice(3)));
+  if (document.activeElement?.tagName === "INPUT") return; // non disturbo chi sta scrivendo
+  const y = window.scrollY;
+  await route();
+  window.scrollTo(0, y);
+}
+setInterval(refreshPrices, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", refreshPrices);
 
 /* ===== Router ===== */
 function destroyCharts() {
@@ -240,6 +298,23 @@ const fmtDate = (iso, withDay) => {
 };
 
 /* ===== Vista: dettaglio società ===== */
+function priceMeta(s) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.pricesAt && s.data_prezzo === today)
+    return "Prezzo delle " + new Date(state.pricesAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) +
+      " (Yahoo, ritardo circa 15 min)";
+  return "Prezzo di chiusura del " + new Date(s.data_prezzo + "T00:00:00").toLocaleDateString("it-IT");
+}
+function updateHero(symbol) {
+  const s = companies().find((x) => x.symbol === symbol);
+  const el = document.getElementById("heroPrice");
+  if (!s || !el) return;
+  el.innerHTML = eur(s.prezzo, s.prezzo < 1 ? 4 : 2);
+  const v = document.getElementById("heroVar");
+  v.className = cls(s.var_1g);
+  v.innerHTML = pct(s.var_1g, 2, true) + " oggi";
+  document.getElementById("heroMeta").innerHTML = priceMeta(s);
+}
 async function renderDetail(symbol) {
   setTab("list");
   $back.hidden = false;
@@ -253,10 +328,10 @@ async function renderDetail(symbol) {
   $view.innerHTML = `
     <div class="hero">
       <div class="muted" style="font-size:13px">${esc(s.nome_esteso)} · ${esc(symbol)}${s.settore ? " · " + esc(s.settore) : ""}</div>
-      <div class="price">${eur(s.prezzo, dec)}</div>
-      <div><span class="${cls(s.var_1g)}">${pct(s.var_1g, 2, true)} oggi</span> ·
+      <div class="price" id="heroPrice">${eur(s.prezzo, dec)}</div>
+      <div><span id="heroVar" class="${cls(s.var_1g)}">${pct(s.var_1g, 2, true)} oggi</span> ·
         <span class="${cls(s.var_1a)}">${pct(s.var_1a, 1, true)} in 1 anno</span> ${profitBadge(s)}</div>
-      <div class="meta">Prezzo di chiusura del ${new Date(s.data_prezzo + "T00:00:00").toLocaleDateString("it-IT")}</div>
+      <div class="meta" id="heroMeta">${priceMeta(s)}</div>
     </div>
 
     <div class="card">
@@ -301,7 +376,9 @@ async function renderDetail(symbol) {
     </div>`;
 
   /* -- prezzo -- */
-  const H = d.storico;
+  const H = { date: d.storico.date.slice(), chiusure: d.storico.chiusure.slice() };
+  if (s0 && s0.data_prezzo > H.date[H.date.length - 1]) { H.date.push(s0.data_prezzo); H.chiusure.push(s0.prezzo); }
+  else if (s0 && s0.data_prezzo === H.date[H.date.length - 1]) H.chiusure[H.chiusure.length - 1] = s0.prezzo;
   const lastDate = new Date(H.date[H.date.length - 1] + "T00:00:00");
   const priceCanvas = document.getElementById("cPrice");
   let priceChart = null;
@@ -417,8 +494,9 @@ function renderInfo() {
     <p><b>Ultimo aggiornamento:</b> ${new Date(S.aggiornato_il).toLocaleString("it-IT")}<br>
        <b>Fonte:</b> ${esc(S.fonte)}<br>
        ${S.errori?.length ? `<b>Non aggiornate oggi:</b> ${S.errori.map(esc).join(", ")}` : "Tutte le società aggiornate."}</p>
-    <p>I dati si aggiornano da soli ogni giorno feriale dopo la chiusura della Borsa (circa alle 18:45-19:45 italiane).
-       I prezzi non sono in tempo reale. <b>Non è una consulenza finanziaria</b>: verifica sempre sui bilanci ufficiali.</p>
+    <p><b>Prezzi:</b> si aggiornano ogni 5 minuti in orario di Borsa (9:00-17:30), con un ritardo di circa 15-20 minuti:
+       non sono in tempo reale. L'app li rilegge da sola mentre è aperta.<br>
+       <b>Utili, bilanci, dividendi e storico:</b> si aggiornano ogni giorno feriale dopo la chiusura (circa 18:45-19:45). <b>Non è una consulenza finanziaria</b>: verifica sempre sui bilanci ufficiali.</p>
     <h2>Glossario</h2>
     <dl>
       <dt>Capitalizzazione</dt><dd>Quanto vale la società in Borsa: prezzo × numero di azioni.</dd>
